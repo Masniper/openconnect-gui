@@ -15,6 +15,11 @@ if [ "$MSYSTEM" == "MINGW64" ]; then
     export BUILD_ARCH=x86_64
     export MINGW_PREFIX=/mingw64
     WINTUN_ARCH=amd64
+elif [ "$MSYSTEM" == "UCRT64" ]; then
+    # MINGW64 is being retired by MSYS2 (qt6-scxml, jq, stoken ... are gone there)
+    export BUILD_ARCH=x86_64
+    export MINGW_PREFIX=/ucrt64
+    WINTUN_ARCH=amd64
 elif [ "$MSYSTEM" == "MINGW32" ]; then
     export BUILD_ARCH=i686
     export MINGW_PREFIX=/mingw32
@@ -35,6 +40,10 @@ if [ ! -d ${ROOT_DIR}/external ]; then
     echo "Root Directory not set correctly: ${ROOT_DIR}"
     exit 1
 fi
+
+PKG="${MINGW_PACKAGE_PREFIX:-mingw-w64-${BUILD_ARCH}}"
+# archive names keep the old MINGW64/MINGW32 tag the GUI build looks for
+PKG_TAG=$([ "$BUILD_ARCH" == "x86_64" ] && echo MINGW64 || echo MINGW32)
 
 echo "Starting under $MSYSTEM build environment ($ROOT_DIR)..."
 
@@ -73,21 +82,21 @@ pacman --needed --noconfirm -S \
     p7zip \
     base-devel \
     autotools \
-    mingw-w64-x86_64-toolchain \
+    ${PKG}-toolchain \
     jq \
-    mingw-w64-${BUILD_ARCH}-gcc \
-    mingw-w64-${BUILD_ARCH}-make \
-    mingw-w64-${BUILD_ARCH}-gnutls \
-    mingw-w64-${BUILD_ARCH}-libidn2 \
-    mingw-w64-${BUILD_ARCH}-libunistring \
-    mingw-w64-${BUILD_ARCH}-nettle \
-    mingw-w64-${BUILD_ARCH}-gmp \
-    mingw-w64-${BUILD_ARCH}-p11-kit \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    "mingw-w64-${BUILD_ARCH}-libxml2>=2.14" \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    mingw-w64-${BUILD_ARCH}-lz4 \
-    mingw-w64-${BUILD_ARCH}-nsis
+    ${PKG}-gcc \
+    ${PKG}-make \
+    ${PKG}-gnutls \
+    ${PKG}-libidn2 \
+    ${PKG}-libunistring \
+    ${PKG}-nettle \
+    ${PKG}-gmp \
+    ${PKG}-p11-kit \
+    ${PKG}-zlib \
+    "${PKG}-libxml2>=2.14" \
+    ${PKG}-zlib \
+    ${PKG}-lz4 \
+    ${PKG}-nsis
 
 set +e
 
@@ -104,7 +113,7 @@ if [ "x$BUILD_STOKEN" = "xno" ]; then
     # MSYS2 dropped stoken for MINGW64 and v0.92 no longer builds against nettle 4:
     # build openconnect without RSA SecurID soft-token support then
     pacman --needed --noconfirm -S \
-        mingw-w64-${BUILD_ARCH}-stoken || echo "stoken not available, building without it"
+        ${PKG}-stoken || echo "stoken not available, building without it"
 else
     echo "======================================================================="
     echo " Building stoken..."
@@ -145,7 +154,7 @@ git reset --hard ${OC_TAG}
 
 set -e
 echo "hash:"
-git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_$MSYSTEM.hash
+git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_${PKG_TAG}.hash
 
 # For openconnect we need wintun locally to avoid downloading
 # which is unreliable.
@@ -259,10 +268,10 @@ cd ../../
 export MINGW_PREFIX=
 
 cd pkg/nsis
-7za a -tzip -mx=9 -sdel ../../openconnect-${OC_TAG}_$MSYSTEM.zip *
+7za a -tzip -mx=9 -sdel ../../openconnect-${OC_TAG}_${PKG_TAG}.zip *
 cd ../
 rmdir -v nsis
-7za a -tzip -mx=9 -sdel ../openconnect-devel-${OC_TAG}_$MSYSTEM.zip *
+7za a -tzip -mx=9 -sdel ../openconnect-devel-${OC_TAG}_${PKG_TAG}.zip *
 cd ../
 
 set +e
@@ -283,27 +292,27 @@ fi
 set -e
 
 echo "List of system-wide used packages versions:" \
-    > openconnect-${OC_TAG}_$MSYSTEM.txt
+    > openconnect-${OC_TAG}_${PKG_TAG}.txt
 echo "openconnect-${OC_TAG}" \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    >> openconnect-${OC_TAG}_${PKG_TAG}.txt
 echo "stoken-${STOKEN_TAG}" \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    >> openconnect-${OC_TAG}_${PKG_TAG}.txt
 pacman -Q \
-    mingw-w64-${BUILD_ARCH}-gnutls \
-    mingw-w64-${BUILD_ARCH}-libidn2 \
-    mingw-w64-${BUILD_ARCH}-libunistring \
-    mingw-w64-${BUILD_ARCH}-nettle \
-    mingw-w64-${BUILD_ARCH}-gmp \
-    mingw-w64-${BUILD_ARCH}-p11-kit \
-    mingw-w64-${BUILD_ARCH}-libxml2 \
-    mingw-w64-${BUILD_ARCH}-zlib \
-    mingw-w64-${BUILD_ARCH}-lz4 \
-    >> openconnect-${OC_TAG}_$MSYSTEM.txt
+    ${PKG}-gnutls \
+    ${PKG}-libidn2 \
+    ${PKG}-libunistring \
+    ${PKG}-nettle \
+    ${PKG}-gmp \
+    ${PKG}-p11-kit \
+    ${PKG}-libxml2 \
+    ${PKG}-zlib \
+    ${PKG}-lz4 \
+    >> openconnect-${OC_TAG}_${PKG_TAG}.txt
 
-sha512sum.exe openconnect-${OC_TAG}_$MSYSTEM.zip > openconnect-${OC_TAG}_$MSYSTEM.zip.sha512
-sha512sum.exe openconnect-devel-${OC_TAG}_$MSYSTEM.zip > openconnect-devel-${OC_TAG}_$MSYSTEM.zip.sha512
+sha512sum.exe openconnect-${OC_TAG}_${PKG_TAG}.zip > openconnect-${OC_TAG}_${PKG_TAG}.zip.sha512
+sha512sum.exe openconnect-devel-${OC_TAG}_${PKG_TAG}.zip > openconnect-devel-${OC_TAG}_${PKG_TAG}.zip.sha512
 
-mv -vu openconnect-*.zip openconnect-*.txt openconnect-*.zip.sha512 openconnect-${OC_TAG}_$MSYSTEM.hash ${ROOT_DIR}/external
+mv -vu openconnect-*.zip openconnect-*.txt openconnect-*.zip.sha512 openconnect-${OC_TAG}_${PKG_TAG}.hash ${ROOT_DIR}/external
 
 set +e
 

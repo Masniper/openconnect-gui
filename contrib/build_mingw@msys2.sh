@@ -26,6 +26,8 @@ if [ ! -d ${ROOT_DIR}/external ]; then
     exit 1
 fi
 
+PKG="${MINGW_PACKAGE_PREFIX:-mingw-w64-x86_64}"
+
 echo "Starting under $MSYSTEM build environment ($ROOT_DIR)..."
 
 if [ "$1" == "--head" ]; then
@@ -43,7 +45,7 @@ pacman --needed --noconfirm -S \
 	unzip \
 	coreutils \
 	jq \
-	mingw-w64-x86_64-curl
+	${PKG}-curl
 
 if [ -z "$QT6" ];then
     echo "======================================================================="
@@ -51,10 +53,10 @@ if [ -z "$QT6" ];then
     echo "======================================================================="
 
     pacman --needed --noconfirm -S \
-        mingw-w64-x86_64-cmake \
-        mingw-w64-x86_64-nsis \
-        mingw-w64-x86_64-qt6-base \
-        mingw-w64-x86_64-qt6-scxml
+        ${PKG}-cmake \
+        ${PKG}-nsis \
+        ${PKG}-qt6-base \
+        ${PKG}-qt6-scxml
 fi
 
 echo "======================================================================="
