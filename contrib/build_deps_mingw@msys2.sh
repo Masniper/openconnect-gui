@@ -191,31 +191,11 @@ mkdir -p pkg/nsis && cd pkg/nsis
 
 set -e
 
-cp ${MINGW_PREFIX}/bin/libffi-8.dll .
-cp ${MINGW_PREFIX}/bin/libgcc_*-1.dll .
-cp ${MINGW_PREFIX}/bin/libgmp-10.dll .
-cp ${MINGW_PREFIX}/bin/libgnutls-30.dll .
-cp ${MINGW_PREFIX}/bin/libhogweed-6.dll .
-cp ${MINGW_PREFIX}/bin/libintl-8.dll .
-cp ${MINGW_PREFIX}/bin/libnettle-8.dll .
-cp ${MINGW_PREFIX}/bin/libp11-kit-0.dll .
-cp ${MINGW_PREFIX}/bin/libtasn1-6.dll .
-cp ${MINGW_PREFIX}/bin/libwinpthread-1.dll .
-cp ${MINGW_PREFIX}/bin/libxml2-16.dll .
-cp ${MINGW_PREFIX}/bin/zlib1.dll .
-cp ${MINGW_PREFIX}/bin/libstoken-1.dll .
-cp ${MINGW_PREFIX}/bin/liblz4.dll .
-cp ${MINGW_PREFIX}/bin/libiconv-2.dll .
-cp ${MINGW_PREFIX}/bin/libunistring-5.dll .
-cp ${MINGW_PREFIX}/bin/libidn2-0.dll .
-cp ${MINGW_PREFIX}/bin/liblzma-5.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlicommon.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlidec.dll .
-cp ${MINGW_PREFIX}/bin/libzstd.dll .
-cp ${MINGW_PREFIX}/bin/libbrotlienc.dll .
 cp ../../openconnect/build-${BUILD_ARCH}/.libs/libopenconnect-5.dll .
 #cp ../../openconnect/build-${BUILD_ARCH}/.libs/wintun.dll .
 cp ../../openconnect/build-${BUILD_ARCH}/.libs/openconnect.exe .
+# copy every MinGW runtime DLL they actually load (names change with each MSYS2 bump)
+ldd libopenconnect-5.dll openconnect.exe | awk '{print $3}' | grep -i "^${MINGW_PREFIX}/bin/" | sort -u | xargs -r -I{} cp {} .
 
 echo "Getting vpnc-script from https://gitlab.com/openconnect/vpnc-scripts/..."
 
@@ -238,7 +218,7 @@ cp ${MINGW_PREFIX}/lib/libnettle.dll.a .
 cp ${MINGW_PREFIX}/lib/libp11-kit.dll.a .
 cp ${MINGW_PREFIX}/lib/libxml2.dll.a .
 cp ${MINGW_PREFIX}/lib/libz.dll.a .
-cp ${MINGW_PREFIX}/lib/libstoken.dll.a .
+[ ! -f ${MINGW_PREFIX}/lib/libstoken.dll.a ] || cp ${MINGW_PREFIX}/lib/libstoken.dll.a .  # stoken is gone from MINGW64
 cp ${MINGW_PREFIX}/lib/liblz4.dll.a .
 cp ${MINGW_PREFIX}/lib/libiconv.dll.a .
 cp ${MINGW_PREFIX}/lib/libunistring.dll.a .
