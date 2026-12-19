@@ -298,7 +298,6 @@ pacman -Q \
     mingw-w64-${BUILD_ARCH}-libxml2 \
     mingw-w64-${BUILD_ARCH}-zlib \
     mingw-w64-${BUILD_ARCH}-lz4 \
-    mingw-w64-${BUILD_ARCH}-libproxy \
     >> openconnect-${OC_TAG}_$MSYSTEM.txt
 
 sha512sum.exe openconnect-${OC_TAG}_$MSYSTEM.zip > openconnect-${OC_TAG}_$MSYSTEM.zip.sha512
