@@ -640,7 +640,7 @@ The default timeout is 300 seconds, which means that openconnect can recover VPN
            <string>Enable this to remember passwords for this server</string>
           </property>
           <property name="text">
-           <string>Batch mode</string>
+           <string>Remember password</string>
           </property>
          </widget>
         </item>

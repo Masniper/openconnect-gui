@@ -28,7 +28,7 @@ StoredServer::~StoredServer(void)
 }
 
 StoredServer::StoredServer()
-    : m_batch_mode{ false }
+    : m_batch_mode{ true }
     , m_minimize_on_connect{ false }
     , m_proxy{ false }
     , m_disable_udp{ false }
@@ -178,7 +178,7 @@ int StoredServer::load(QString& name)
     }
 
     this->m_username = settings.value("username").toString();
-    this->m_batch_mode = settings.value("batch", false).toBool();
+    this->m_batch_mode = settings.value("batch", true).toBool();
     this->m_proxy = settings.value("proxy", false).toBool();
     this->m_disable_udp = settings.value("disable-udp", false).toBool();
     this->m_minimize_on_connect = settings.value("minimize-on-connect", false).toBool();
