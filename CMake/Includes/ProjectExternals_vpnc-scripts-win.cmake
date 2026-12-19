@@ -16,6 +16,9 @@ ExternalProject_Add(vpnc-scripts-${vpnc-scripts-TAG}
     
     BUILD_IN_SOURCE 1
 
+    # block native IPv6 while connected when the server hands out no IPv6 (leak fix)
+    PATCH_COMMAND ${PATCH} -p1 -i ${CMAKE_SOURCE_DIR}/CMake/Patches/vpnc-script-win-block-ipv6-leak.patch
+
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${CMAKE_COMMAND} -E copy_if_different vpnc-script-win.js ${CMAKE_BINARY_DIR}/external/vpnc-script.js

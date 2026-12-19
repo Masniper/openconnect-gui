@@ -1,0 +1,31 @@
+diff --git a/vpnc-script-win.js b/vpnc-script-win.js
+index d39e4b7..567c3c0 100644
+--- a/vpnc-script-win.js
++++ b/vpnc-script-win.js
+@@ -291,6 +291,15 @@ case "connect":
+         echo(INFO, "IPv6 route configuration done.");
+     }
+ 
++    // The VPN gave no IPv6, so every IPv6 flow would leave over the native link and
++    // expose the real address. Route global IPv6 into the tunnel (it is dropped there)
++    // and prefer IPv4, so dual-stack apps fall back to the VPN at once.
++    if (!env("INTERNAL_IP6_ADDRESS") && gw6) {
++        echo(INFO, "No IPv6 from the VPN: blocking native IPv6 while connected.");
++        run("netsh interface ipv6 add route 2000::/3 " + env("TUNIDX") + " fe80::8 store=active");
++        run("netsh interface ipv6 set prefixpolicy ::ffff:0:0/96 100 4 store=active");
++    }
++
+     break;
+ case "disconnect":
+     echo(INFO, "Deconfiguring \"" + env("TUNDEV") + "\" / " + env("TUNIDX") + " interface...");
+@@ -319,6 +328,10 @@ case "disconnect":
+         echo(INFO, "Removing default IPv6 route through VPN.");
+         run("netsh interface ipv6 delete route 2000::/3 " + env("TUNIDX"));
+     }
++    if (!env("INTERNAL_IP6_ADDRESS")) {
++        // restore the Windows default (IPv6 preferred over IPv4)
++        run("netsh interface ipv6 set prefixpolicy ::ffff:0:0/96 35 4 store=active");
++    }
+     
+     // Delete Legacy IP split-exclude routes
+     if (env("CISCO_SPLIT_EXC")) {
