@@ -74,7 +74,7 @@ pacman --needed --noconfirm -S \
     base-devel \
     autotools \
     mingw-w64-x86_64-toolchain \
-    mingw-w64-x86_64-jq \
+    jq \
     mingw-w64-${BUILD_ARCH}-gcc \
     mingw-w64-${BUILD_ARCH}-make \
     mingw-w64-${BUILD_ARCH}-gnutls \
@@ -87,8 +87,7 @@ pacman --needed --noconfirm -S \
     "mingw-w64-${BUILD_ARCH}-libxml2>=2.14" \
     mingw-w64-${BUILD_ARCH}-zlib \
     mingw-w64-${BUILD_ARCH}-lz4 \
-    mingw-w64-${BUILD_ARCH}-nsis \
-    mingw-w64-${BUILD_ARCH}-libproxy
+    mingw-w64-${BUILD_ARCH}-nsis
 
 set +e
 
