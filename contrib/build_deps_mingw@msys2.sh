@@ -151,6 +151,9 @@ git rev-parse --short HEAD | tee ../openconnect-${OC_TAG}_$MSYSTEM.hash
 #echo "Copying ${WINTUNFILE} for openconnect"
 #cp ../../wintun/${WINTUNFILE} .
 
+# mingw-w64 >= 12 dropped sec_api/stdlib_s.h; stdlib.h now declares errno_t and the *_s calls
+sed -i 's|#include <sec_api/stdlib_s.h>|#include <stdlib.h>|' compat.c
+
 ./autogen.sh
 set +e
 
