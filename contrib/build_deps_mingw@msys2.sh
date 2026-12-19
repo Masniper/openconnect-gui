@@ -240,7 +240,7 @@ cp ${MINGW_PREFIX}/lib/pkgconfig/hogweed.pc .
 cp ${MINGW_PREFIX}/lib/pkgconfig/libxml-2.0.pc .
 cp ${MINGW_PREFIX}/lib/pkgconfig/nettle.pc .
 cp ${MINGW_PREFIX}/lib/pkgconfig/zlib.pc .
-cp ${MINGW_PREFIX}/lib/pkgconfig/stoken.pc .
+[ ! -f ${MINGW_PREFIX}/lib/pkgconfig/stoken.pc ] || cp ${MINGW_PREFIX}/lib/pkgconfig/stoken.pc .
 cp ../../../openconnect/build-${BUILD_ARCH}/openconnect.pc .
 cd ../../../
 
@@ -252,7 +252,7 @@ cp -R ${MINGW_PREFIX}/include/p11-kit-1/p11-kit/ .
 cp ${MINGW_PREFIX}/include/gmp.h .
 cp ${MINGW_PREFIX}/include/zconf.h .
 cp ${MINGW_PREFIX}/include/zlib.h .
-cp ${MINGW_PREFIX}/include/stoken.h .
+[ ! -f ${MINGW_PREFIX}/include/stoken.h ] || cp ${MINGW_PREFIX}/include/stoken.h .
 cp ../../openconnect/openconnect.h .
 cd ../../
 
