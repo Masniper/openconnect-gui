@@ -1,5 +1,5 @@
 diff --git a/vpnc-script-win.js b/vpnc-script-win.js
-index d39e4b7..567c3c0 100644
+index 0392a8b..02a64e8 100644
 --- a/vpnc-script-win.js
 +++ b/vpnc-script-win.js
 @@ -291,6 +291,15 @@ case "connect":
@@ -18,14 +18,14 @@ index d39e4b7..567c3c0 100644
      break;
  case "disconnect":
      echo(INFO, "Deconfiguring \"" + env("TUNDEV") + "\" / " + env("TUNIDX") + " interface...");
-@@ -319,6 +328,10 @@ case "disconnect":
-         echo(INFO, "Removing default IPv6 route through VPN.");
-         run("netsh interface ipv6 delete route 2000::/3 " + env("TUNIDX"));
-     }
-+    if (!env("INTERNAL_IP6_ADDRESS")) {
-+        // restore the Windows default (IPv6 preferred over IPv4)
+@@ -318,6 +327,10 @@ case "disconnect":
+             echo(INFO, "Removing default IPv6 route through VPN.");
+             run("netsh interface ipv6 delete route 2000::/3 " + env("TUNIDX"));
+         }
++    } else {
++        // undo the IPv6 leak block set up on connect (harmless if it was not set)
++        run_silent("netsh interface ipv6 delete route 2000::/3 " + env("TUNIDX"));
 +        run("netsh interface ipv6 set prefixpolicy ::ffff:0:0/96 35 4 store=active");
-+    }
-     
+     }
+ 
      // Delete Legacy IP split-exclude routes
-     if (env("CISCO_SPLIT_EXC")) {
