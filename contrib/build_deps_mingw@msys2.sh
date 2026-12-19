@@ -101,8 +101,10 @@ if [ "x$BUILD_STOKEN" = "xno" ]; then
     echo "======================================================================="
     echo " Installing stoken..."
     echo "======================================================================="
+    # MSYS2 dropped stoken for MINGW64 and v0.92 no longer builds against nettle 4:
+    # build openconnect without RSA SecurID soft-token support then
     pacman --needed --noconfirm -S \
-        mingw-w64-${BUILD_ARCH}-stoken
+        mingw-w64-${BUILD_ARCH}-stoken || echo "stoken not available, building without it"
 else
     echo "======================================================================="
     echo " Building stoken..."

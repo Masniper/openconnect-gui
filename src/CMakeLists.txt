@@ -126,7 +126,6 @@ if(WIN32 AND NOT CMAKE_CROSSCOMPILING)
         openconnect::nettle
         openconnect::openconnect
         openconnect::p11-kit
-        openconnect::stoken
         openconnect::xml2
     )
 else()
