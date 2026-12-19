@@ -35,6 +35,9 @@ jobs:
           install: git
 
       - name: Dependencies (openconnect, wintun, ...)
+        env:
+          # MSYS2 no longer ships stoken for MINGW64; the GUI links it, so build it from source
+          BUILD_STOKEN: "yes"
         run: ./contrib/build_deps_mingw@msys2.sh
 
       - name: Build and package
